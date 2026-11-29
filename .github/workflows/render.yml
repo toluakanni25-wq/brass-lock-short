@@ -1,0 +1,40 @@
+name: render-brass-lock
+on:
+  workflow_dispatch:
+    inputs:
+      final:
+        description: "Also render the 1080x1920 final (slower)"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        look: [full, lite]
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: project.zip
+          sparse-checkout-cone-mode: false
+        working-directory: .
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unzip the project
+        run: mkdir app && unzip -q project.zip -d app
+        working-directory: .
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg python3-pil python3-numpy
+      - run: npm install --no-audit --no-fund
+      - name: Hard gates
+        run: npm run gates
+      - name: Render preview
+        run: VIDEO=02_brass_lock REMOTION_LOOK=${{ matrix.look }} npx remotion render src/index.ts Preview out/preview_${{ matrix.look }}.mp4 --gl=swangle --concurrency=4
+      - name: Final render
+        if: ${{ inputs.final }}
