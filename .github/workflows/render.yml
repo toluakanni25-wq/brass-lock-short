@@ -1,4 +1,4 @@
-name: render-brass-lock
+name: render-bacteria
 on:
   workflow_dispatch:
     inputs:
@@ -34,24 +34,24 @@ jobs:
       - name: Hard gates
         run: npm run gates
       - name: Render preview
-        run: VIDEO=02_brass_lock REMOTION_LOOK=${{ matrix.look }} npx remotion render src/index.ts Preview out/preview_${{ matrix.look }}.mp4 --gl=swangle --concurrency=4
+        run: VIDEO=03_bacteria REMOTION_LOOK=${{ matrix.look }} npx remotion render src/index.ts Preview out/preview_${{ matrix.look }}.mp4 --gl=swangle --concurrency=4
       - name: Contact sheets
         run: python3 src/engine/tools/sheet.py out/preview_${{ matrix.look }}.mp4 out/sheets_${{ matrix.look }} 0.5
       - name: Publish preview (plays on iPhone)
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v6-${{ matrix.look }}-${{ github.run_number }}" out/preview_${{ matrix.look }}.mp4 --repo "${{ github.repository }}" --title "Brass lock v6 (${{ matrix.look }}) run ${{ github.run_number }}" --notes "Preview 540x960"
+        run: gh release create "bacteria-v6-${{ matrix.look }}-${{ github.run_number }}" out/preview_${{ matrix.look }}.mp4 --repo "${{ github.repository }}" --title "Bacteria short v6 (${{ matrix.look }}) run ${{ github.run_number }}" --notes "Preview 540x960"
       - name: Final render (optional)
         if: ${{ inputs.final }}
         continue-on-error: true
-        run: VIDEO=02_brass_lock REMOTION_LOOK=${{ matrix.look }} npx remotion render src/index.ts Video out/final_${{ matrix.look }}.mp4 --gl=swangle --concurrency=2 --timeout=180000
+        run: VIDEO=03_bacteria REMOTION_LOOK=${{ matrix.look }} npx remotion render src/index.ts Video out/final_${{ matrix.look }}.mp4 --gl=swangle --concurrency=2 --timeout=180000
       - name: Publish final if it worked
         if: ${{ inputs.final }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: if [ -f out/final_${{ matrix.look }}.mp4 ]; then gh release upload "v6-${{ matrix.look }}-${{ github.run_number }}" out/final_${{ matrix.look }}.mp4 --repo "${{ github.repository }}"; else echo "final render did not finish"; fi
+        run: if [ -f out/final_${{ matrix.look }}.mp4 ]; then gh release upload "bacteria-v6-${{ matrix.look }}-${{ github.run_number }}" out/final_${{ matrix.look }}.mp4 --repo "${{ github.repository }}"; else echo "final render did not finish"; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: brass-lock-${{ matrix.look }}
+          name: bacteria-${{ matrix.look }}
           path: app/out/
